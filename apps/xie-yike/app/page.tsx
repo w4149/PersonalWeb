@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Mail } from "lucide-react";
 import { Navigation } from "@/components/navigation";
 import { T } from "@/components/i18n-text";
 import { AboutIntroduction } from "@/components/about-introduction";
@@ -87,6 +88,16 @@ export default function HomePage() {
               zhParagraphs={aboutIntro.zh}
               enParagraphs={aboutIntro.en}
             />
+            {/* 联系方式 */}
+            <div className="mt-10 pt-8 border-t border-gray-200">
+              <a
+                href="mailto:xieyike9@gmail.com"
+                className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors"
+              >
+                <Mail className="w-4 h-4" />
+                xieyike9@gmail.com
+              </a>
+            </div>
           </div>
         </div>
       </section>
