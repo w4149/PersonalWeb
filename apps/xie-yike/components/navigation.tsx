@@ -28,11 +28,77 @@ function useHash() {
   return hash;
 }
 
-function LanguageToggle() {
+type NavTheme = "dark" | "light";
+
+/**
+ * 根据导航右上角当前所处的 section 背景，返回应使用的文字/图标颜色主题。
+ *
+ * 首页（main[data-nav-scroll-root]）滚动时，各 section 通过 data-nav-theme 标注
+ * 背景类型（dark / light）；内页无标注，统一按 light（白底黑字）处理。
+ * 取导航固定位置（top≈24px）处覆盖的 section 作为判定依据。
+ */
+function useNavTheme(): NavTheme {
+  const [theme, setTheme] = useState<NavTheme>("light");
+
+  useEffect(() => {
+    const compute = () => {
+      const sections = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-nav-theme]")
+      );
+      if (sections.length === 0) {
+        setTheme("light");
+        return;
+      }
+      // 导航固定在右上角 top-4(16px) / sm:top-6(24px)，探测 24px 处的背景
+      const probeY = 24;
+      let current: HTMLElement | null = null;
+      for (const s of sections) {
+        const rect = s.getBoundingClientRect();
+        if (rect.top <= probeY && rect.bottom > probeY) {
+          current = s;
+          break;
+        }
+      }
+      // 边界兜底：没有 section 精确覆盖探测点时，取边缘最接近的
+      if (!current) {
+        let minDist = Infinity;
+        for (const s of sections) {
+          const rect = s.getBoundingClientRect();
+          const dist = Math.min(
+            Math.abs(rect.top - probeY),
+            Math.abs(rect.bottom - probeY)
+          );
+          if (dist < minDist) {
+            minDist = dist;
+            current = s;
+          }
+        }
+      }
+      setTheme(current?.dataset.navTheme === "dark" ? "dark" : "light");
+    };
+
+    compute();
+
+    // 首页滚动发生在 main[data-nav-scroll-root] 内部；内页回退到 window
+    const scrollRoot =
+      document.querySelector<HTMLElement>("[data-nav-scroll-root]") || window;
+    const onScroll = () => compute();
+    scrollRoot.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      scrollRoot.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return theme;
+}
+
+function LanguageToggle({ theme }: { theme: NavTheme }) {
   const { lang, setLang } = useLanguage();
-  const pathname = usePathname();
-  // 首页（/）为深色背景，语言切换文字用白色；其他页面背景为白，用黑色
-  const isHome = pathname === "/";
+  // 根据当前背景自适应：深色背景用白字，浅色背景用黑字
+  const isDark = theme === "dark";
 
   const langs: { code: Language; label: string }[] = [
     { code: "en", label: "EN" },
@@ -48,10 +114,10 @@ function LanguageToggle() {
             className={cn(
               "transition-colors",
               lang === l.code
-                ? isHome
+                ? isDark
                   ? "text-white font-medium"
                   : "text-black font-medium"
-                : isHome
+                : isDark
                 ? "text-white/60 hover:text-white/80"
                 : "text-black/60 hover:text-black/80"
             )}
@@ -63,7 +129,7 @@ function LanguageToggle() {
             <span
               className={cn(
                 "mx-1.5",
-                isHome ? "text-white/40" : "text-black/40"
+                isDark ? "text-white/40" : "text-black/40"
               )}
             >
               |
@@ -80,6 +146,7 @@ export function Navigation() {
   const pathname = usePathname();
   const hash = useHash();
   const { t } = useLanguage();
+  const theme = useNavTheme();
 
   useEffect(() => {
     if (isOpen) {
@@ -95,10 +162,15 @@ export function Navigation() {
   return (
     <>
       <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-50 flex items-center gap-3">
-        <LanguageToggle />
+        <LanguageToggle theme={theme} />
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="p-2 hover:text-gray-700 transition-colors"
+          className={cn(
+            "p-2 transition-colors",
+            theme === "dark"
+              ? "text-white hover:text-white/80"
+              : "text-black hover:text-gray-700"
+          )}
           aria-label="Toggle menu"
         >
           {isOpen ? (

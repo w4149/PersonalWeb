@@ -41,7 +41,7 @@ export default function HomePage() {
     .filter((item): item is GalleryItem => item !== null);
 
   return (
-    <main className="h-screen overflow-y-auto scroll-smooth snap-y snap-proximity bg-white">
+    <main data-nav-scroll-root className="h-screen overflow-y-auto scroll-smooth snap-y snap-proximity bg-white">
       <Suspense fallback={null}>
         <Navigation />
       </Suspense>
@@ -51,6 +51,7 @@ export default function HomePage() {
       ============================================================ */}
       <section
         id="home"
+        data-nav-theme="dark"
         className="snap-start min-h-screen w-full relative flex flex-col justify-center items-center px-6 sm:px-8 md:px-16 lg:px-24 py-24 sm:py-20 overflow-hidden bg-black"
       >
         {/* 文字内容 */}
@@ -67,7 +68,7 @@ export default function HomePage() {
       {/* ============================================================
           SECTION 2 · ABOUT
       ============================================================ */}
-      <section id="about" className="snap-start min-h-screen w-full flex items-center justify-center">
+      <section id="about" data-nav-theme="light" className="snap-start min-h-screen w-full flex items-center justify-center">
         <div className="w-full max-w-5xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-16 md:py-24">
           {/* 艺术家照片 */}
           <div className="flex justify-center mb-10 md:mb-14">
@@ -93,7 +94,7 @@ export default function HomePage() {
       {/* ============================================================
           SECTION 2.5 · BRIDGE（ABOUT → EXHIBITIONS 过渡图）
       ============================================================ */}
-      <section className="snap-start h-[50vh] w-full relative overflow-hidden bg-gray-100">
+      <section data-nav-theme="light" className="snap-start h-[50vh] w-full relative overflow-hidden bg-gray-100">
         <div className="absolute inset-y-0" style={{ left: "-12.5%", width: "125%" }}>
           <Image
             src={toPreview(`${R2}/images/bridges/bridge-to-exhibition.jpg`)}
@@ -113,6 +114,7 @@ export default function HomePage() {
         <section
           key={exhibition.slug}
           id={index === 0 ? "exhibitions" : undefined}
+          data-nav-theme="light"
           className="snap-start min-h-screen w-full flex items-center justify-center"
         >
           <div className="w-full max-w-5xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-16 md:py-24">
@@ -163,6 +165,7 @@ export default function HomePage() {
         <section
           key={project.slug}
           id={index === 0 ? "projects" : undefined}
+          data-nav-theme="light"
           className="snap-start min-h-screen w-full flex items-center justify-center"
         >
           <div className="w-full max-w-5xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-16 md:py-24">
@@ -236,7 +239,7 @@ export default function HomePage() {
       {/* ============================================================
           SECTION 6 · NEWS
       ============================================================ */}
-      <section id="news" className="snap-start min-h-screen w-full flex items-center justify-center">
+      <section id="news" data-nav-theme="light" className="snap-start min-h-screen w-full flex items-center justify-center">
         <div className="w-full max-w-3xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-16 md:py-24">
           <h1
             className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif italic text-gray-900 mb-12 md:mb-16"
