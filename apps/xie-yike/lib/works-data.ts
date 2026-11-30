@@ -462,8 +462,9 @@ export const projects: Project[] = [
       address: intro.address || undefined,
       description: intro.zh,
       descriptionEn: intro.en,
+      // 实际展示 view-1 ~ view-6
       views: Array.from(
-        { length: 12 },
+        { length: 6 },
         (_, i) => `${R2}/images/projects/${contentDir}/view-${i + 1}.jpg`
       ),
       details: detailsCsv.map((d, i) => ({
@@ -501,9 +502,9 @@ export const projects: Project[] = [
       address: intro.address || undefined,
       description: intro.zh,
       descriptionEn: intro.en,
-      // R2 上实际只有 view-1 ~ view-6（view-7/8 不存在，会 404），故只声明 6 张
+      // 实际展示 view-1 ~ view-5
       views: Array.from(
-        { length: 6 },
+        { length: 5 },
         (_, i) => `${R2}/images/projects/${contentDir}/view-${i + 1}.jpg`
       ),
       details: detailsCsv.map((d, i) => ({
@@ -540,9 +541,9 @@ export const projects: Project[] = [
       address: intro.address || undefined,
       description: intro.zh,
       descriptionEn: intro.en,
-      // 实际只有 view-1 ~ view-9（R2 上 view-10/11 为多余孤儿文件，不引用）
+      // 实际展示 view-1 ~ view-5
       views: Array.from(
-        { length: 9 },
+        { length: 5 },
         (_, i) => `${R2}/images/projects/${contentDir}/view-${i + 1}.jpg`
       ),
       details: detailsCsv.map((d, i) => ({
@@ -579,9 +580,9 @@ export const projects: Project[] = [
       address: intro.address || undefined,
       description: intro.zh,
       descriptionEn: intro.en,
-      // 实际只有 view-1 ~ view-6（R2 上 view-7 为多余孤儿文件，不引用）
+      // 实际展示 view-1 ~ view-4
       views: Array.from(
-        { length: 6 },
+        { length: 4 },
         (_, i) => `${R2}/images/projects/${contentDir}/view-${i + 1}.jpg`
       ),
       details: detailsCsv.map((d, i) => ({
