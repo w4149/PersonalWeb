@@ -125,3 +125,33 @@ export function getProjectDetails(contentDir: string): ProjectDetailCsv[] {
   }));
 }
 
+// ─── 首页 NEWS ────────────────────────────────────────────────────
+
+export interface NewsItem {
+  index: number;
+  /** 中文正文（多行，渲染时按换行分段） */
+  zh: string;
+  /** 英文正文（多行） */
+  en: string;
+  /** 链接目标（相对路径，如 /exhibitions/when-everything-changes）；为空则不渲染链接 */
+  link?: string;
+}
+
+/**
+ * 读取首页 NEWS 动态列表。
+ * CSV 格式（第 1 行表头，第 2 行起数据）：
+ *   index,news,news-en,link
+ * - news / news-en 为多行文本，行内的「→ 查看展览 / → View exhibition」由前端识别为链接文案，
+ *   link 列提供 href；link 为空时该标记按普通文字渲染。
+ */
+export function getNews(): NewsItem[] {
+  const rows = readCsv("content/news/news.csv");
+  // rows[0] 是表头，从第 2 行起为数据
+  return rows.slice(1).map((row) => ({
+    index: parseInt(row[0] ?? "0", 10),
+    zh: row[1] ?? "",
+    en: row[2] ?? "",
+    link: row[3] || undefined,
+  }));
+}
+

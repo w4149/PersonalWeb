@@ -4,7 +4,8 @@ import Image from "next/image";
 import { Navigation } from "@/components/navigation";
 import { T } from "@/components/i18n-text";
 import { AboutIntroduction } from "@/components/about-introduction";
-import { getAboutIntro } from "@/lib/content-loader";
+import { getAboutIntro, getNews } from "@/lib/content-loader";
+import { NewsList } from "@/components/news-list";
 import {
   JustifiedGallery,
   GalleryItem,
@@ -23,6 +24,7 @@ const TITLE_FONT =
 
 export default function HomePage() {
   const aboutIntro = getAboutIntro();
+  const news = getNews();
   // OTHER WORKS 画廊条目
   const otherWorksItems: GalleryItem[] = otherWorks
     .map((ref) => {
@@ -232,13 +234,17 @@ export default function HomePage() {
       )}
 
       {/* ============================================================
-          SECTION 6 · NEWS（仅显示 coming soon）
+          SECTION 6 · NEWS
       ============================================================ */}
       <section id="news" className="snap-start min-h-screen w-full flex items-center justify-center">
-        <div className="text-center px-6">
-          <p className="text-gray-500 text-base sm:text-lg md:text-xl italic">
-            <T k="ui.newsComingSoon" />
-          </p>
+        <div className="w-full max-w-3xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-16 md:py-24">
+          <h1
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif italic text-gray-900 mb-12 md:mb-16"
+            style={{ fontFamily: TITLE_FONT }}
+          >
+            <T k="section.news" />
+          </h1>
+          <NewsList items={news} />
         </div>
       </section>
     </main>
