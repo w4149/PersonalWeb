@@ -541,9 +541,9 @@ export const projects: Project[] = [
       address: intro.address || undefined,
       description: intro.zh,
       descriptionEn: intro.en,
-      // 实际展示 view-1 ~ view-5
+      // 实际展示 view-1 ~ view-8
       views: Array.from(
-        { length: 5 },
+        { length: 8 },
         (_, i) => `${R2}/images/projects/${contentDir}/view-${i + 1}.jpg`
       ),
       details: detailsCsv.map((d, i) => ({
