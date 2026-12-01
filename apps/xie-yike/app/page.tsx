@@ -243,7 +243,7 @@ export default function HomePage() {
             >
               {/* 旋转前为竖盒（宽=父高、高=父宽），rotate-90 后恰好填满父横框，画作横放 */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-[75%] aspect-[3/4] -rotate-90 transition-transform duration-500 group-hover:scale-[1.04]">
+                <div className="w-[75%] aspect-[3/4] -rotate-90 scale-[1.18] transition-transform duration-500 group-hover:scale-[1.23]">
                   <DetailImageContext>
                     <PreviewableImg
                       src={paintingsCoverImage}
