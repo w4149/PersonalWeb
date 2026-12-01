@@ -44,7 +44,7 @@ export default function PaintingsPage() {
                     className="w-full h-auto block"
                   />
                 </div>
-                <figcaption className="mt-4 text-sm text-gray-600 space-y-1">
+                <figcaption className="mt-4 text-sm text-gray-600 space-y-1 text-center">
                   <p>{painting.year}</p>
                   <p>{painting.materials}</p>
                   <p>{painting.dimensions}</p>
