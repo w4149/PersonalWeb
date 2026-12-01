@@ -10,7 +10,9 @@ import { NewsList } from "@/components/news-list";
 import {
   JustifiedGallery,
   GalleryItem,
+  PreviewableImg,
 } from "@personal-sites/shared";
+import { DetailImageContext } from "@/components/detail-image-context";
 import {
   projects,
   otherWorks,
@@ -239,13 +241,13 @@ export default function HomePage() {
               className="relative w-full max-w-4xl bg-gray-100 overflow-hidden"
               style={{ aspectRatio: "4/3" }}
             >
-              <Image
-                src={toPreview(paintingsCoverImage)}
-                alt="Paintings"
-                fill
-                sizes="(max-width: 768px) 100vw, 896px"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-              />
+              <DetailImageContext>
+                <PreviewableImg
+                  src={paintingsCoverImage}
+                  alt="Paintings"
+                  className="w-full h-full object-cover scale-[1.12] transition-transform duration-500 group-hover:scale-[1.18]"
+                />
+              </DetailImageContext>
             </div>
           </Link>
         </div>
