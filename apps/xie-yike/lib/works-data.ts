@@ -710,6 +710,57 @@ export const exhibitions: Exhibition[] = [
 ];
 
 // ============================================================
+// Paintings（绘画系列，独立于 wholeWorks 资源库）
+// ============================================================
+
+export interface Painting {
+  slug: string;
+  image: string;
+  year: string;
+  materials: string;
+  dimensions: string;
+}
+
+/** 首页 Paintings 板块封面图（R2） */
+export const paintingsCoverImage = `${R2}/images/paintings/paintings.jpg`;
+
+/**
+ * 绘画作品列表（/paintings 页展示）。
+ * 数据来自 public/images/paintings/ 目录下的图片；
+ * 不设标题、不做详情页，仅展示年份 / 材料 / 尺寸。
+ */
+export const paintings: Painting[] = [
+  {
+    slug: "nonamea",
+    image: `${R2}/images/paintings/nonamea-2026.jpg`,
+    year: "2026",
+    materials: "Oil on canvas",
+    dimensions: "16in x 20in",
+  },
+  {
+    slug: "nonameb",
+    image: `${R2}/images/paintings/nonameb-2026.jpg`,
+    year: "2026",
+    materials: "Oil and acrylic on canvas",
+    dimensions: "30in x 40in",
+  },
+  {
+    slug: "nonamec",
+    image: `${R2}/images/paintings/nonamec-2026.jpg`,
+    year: "2026",
+    materials: "Oil on canvas",
+    dimensions: "30in x 40in",
+  },
+  {
+    slug: "nonamed",
+    image: `${R2}/images/paintings/nonamed-2026.jpg`,
+    year: "2026",
+    materials: "Oil on canvas",
+    dimensions: "10in x 30in",
+  },
+];
+
+// ============================================================
 // 查询函数
 // ============================================================
 

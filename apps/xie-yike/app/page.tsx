@@ -16,6 +16,7 @@ import {
   otherWorks,
   exhibitions,
   getOtherWork,
+  paintingsCoverImage,
   R2,
 } from "@/lib/works-data";
 import { toPreview } from "@/lib/preview";
@@ -216,7 +217,42 @@ export default function HomePage() {
       ))}
 
       {/* ============================================================
-          SECTION 5 · OTHER WORKS（暂时隐藏，恢复时把下方 false 改为 true）
+          SECTION 5 · PAINTINGS（封面图，点击进入 /paintings 列表页）
+      ============================================================ */}
+      <section
+        id="paintings"
+        data-nav-theme="light"
+        className="snap-start min-h-screen w-full flex items-center justify-center bg-white"
+      >
+        <div className="w-full max-w-5xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-16 md:py-24">
+          <h1
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-serif italic text-gray-900 mb-12 md:mb-16"
+            style={{ fontFamily: TITLE_FONT }}
+          >
+            <T k="section.paintings" />
+          </h1>
+          <Link
+            href="/paintings"
+            className="block group flex flex-col items-center"
+          >
+            <div
+              className="relative w-full max-w-4xl bg-gray-100 overflow-hidden"
+              style={{ aspectRatio: "4/3" }}
+            >
+              <Image
+                src={toPreview(paintingsCoverImage)}
+                alt="Paintings"
+                fill
+                sizes="(max-width: 768px) 100vw, 896px"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      {/* ============================================================
+          SECTION 6 · OTHER WORKS（暂时隐藏，恢复时把下方 false 改为 true）
       ============================================================ */}
       {false && (
       <section id="other-works" className="snap-start min-h-screen w-full">
