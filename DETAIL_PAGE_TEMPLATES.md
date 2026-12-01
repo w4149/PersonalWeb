@@ -1,11 +1,11 @@
-# 详情页模板使用说明（Project Detail & Exhibition Detail · 2026-11-21）
+# 详情页模板使用说明（Project Detail & Exhibition Detail · 2026-12-02）
 
 适用于 `apps/xie-yike` 站点的两个详情页路由：
 
 - **项目详情页**：`/projects/[slug]` → `app/projects/[slug]/page.tsx`
 - **展览详情页**：`/exhibitions/[slug]` → `app/exhibitions/[slug]/page.tsx`
 
-两个页面共享同一套布局骨架与组件，仅在「Details 图文详情」区块上有差异。所有标题 / 时间 / 地点 / 介绍 / 详情文字均由 `content/` 下的 **CSV** 提供（GBK 编码），并支持 **英文（默认）/ 中文** 切换。本文档沉淀其结构、数据契约、CSV 规约、组件用法与可复用约定，方便未来新增项目、展览或内容类型时快速套用。
+两个页面共享同一套布局骨架与组件，仅在「Details 图文详情」区块上有差异。所有标题 / 时间 / 地点 / 介绍 / 详情文字均由 `content/` 下的 **CSV** 提供（GBK 编码），并支持 **英文（默认）/ 中文** 切换。本文档沉淀其结构、数据契约、CSV 规约、组件用法与可复用约定，方便未来新增项目、展览或内容类型时快速套用。**§八** 另记录 `/paintings` 列表页（非详情页）的结构约定，集中维护 xie-yike 的页面模式。
 
 ***
 
@@ -32,12 +32,14 @@
 │  ├────────────────────────────────────────────┤  │
 │  │  分割线 <hr>                                │  │
 │  ├────────────────────────────────────────────┤  │
-│  │  Featured Works（作品网格，1/2 列）           │  │
+│  │  Featured Works（作品网格，1/2 列，项目页 hidden）│  │
 │  ├────────────────────────────────────────────┤  │
 │  │  ← Back to Projects / Exhibitions           │  │
 │  └────────────────────────────────────────────┘  │
 └──────────────────────────────────────────────────┘
 ```
+
+> ⚠️ 项目详情页的 Featured Works 当前以 `<section hidden>` 隐藏（代码保留，恢复时去掉 `hidden`）；展览详情页仍正常渲染。
 
 **共同容器参数**：`max-w-7xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-12 md:py-16`
 
@@ -112,6 +114,7 @@ export interface DetailRow {
 ```
 content/
 ├── about/introduction.csv                       # 首页 ABOUT 简介
+├── news/news.csv                                # 首页 NEWS 列表（index, news, news-en, link）
 ├── projects/{contentDir}/
 │   ├── introduction.csv                         # 项目标题/时间/地点/介绍
 │   └── details.csv                              # 项目图文详情
@@ -208,7 +211,7 @@ public/images/projects/memory/
 
 ### 2.5 图片资源文件夹命名约定
 
-项目 / 展览图片存放在 `public/images/projects/` 或 `public/images/exhibitions/` 下。
+项目 / 展览图片**线上走 R2**（`${R2}/images/projects/` 或 `${R2}/images/exhibitions/`，`R2 = "https://pub-191526e40b2f4ebe994bafe555eeeeb7.r2.dev"`，定义于 `lib/works-data.ts`）；本地 `public/images/` 保留同源文件结构，作为源文件与 `generate-previews` 输入。
 
 - **项目**：文件夹名 = `contentDir`（主题名，如 `memory` / `through-our-own-filters`），**不是** slug。`works-data.ts` 中 `coverImage / views / details[].image` 都指向该文件夹。
 - **展览**：文件夹名 = slug（如 `when-everything-changes`）。
@@ -233,15 +236,22 @@ public/images/projects/memory/
 ### 3.1 顶部封面图
 
 ```tsx
-<div className="w-full bg-gray-100 relative">
-  <Image src={coverImage} alt={title} width={1920} height={1080}
-    className="w-full h-auto object-cover" priority />
-</div>
+<DetailImageContext>
+  <div className="w-full bg-gray-100 relative">
+    <PreviewableImg
+      src={coverImage}
+      alt={title}
+      className="w-full object-cover"
+      style={{ aspectRatio: "16 / 9" }}
+    />
+  </div>
+  {/* ...其余区块... */}
+</DetailImageContext>
 ```
 
 - 全宽（`w-full`），不限制 max-width，撑满视口
-- `object-cover` + 固定 `width/height={1920,1080}` 保证等比
-- `priority` 标记为 LCP 优先加载
+- 用 `PreviewableImg`（共享包）+ `DetailImageContext`：先显示 webp 预览（`toPreview` 查 `preview-manifest.json`），加载完成后 crossfade 替换原图（blur-up）
+- `object-cover` + `aspectRatio: "16 / 9"` 保证等比
 - 灰色底 `bg-gray-100` 作为加载占位
 
 ### 3.2 基础信息
@@ -415,6 +425,8 @@ public/images/projects/memory/
 - 跳转统一为 `/whole-works/[slug]`，`?from=` 传递上下文；`prefetch={false}` 避免 dev 预取中断报错。
 - `works.length === 0` 时整个 section 不渲染。
 
+> ⚠️ **项目详情页**当前用 `<section hidden>` 隐藏此区块（代码保留），展览详情页仍正常渲染；恢复项目页展示时去掉 `hidden` 属性即可。
+
 ### 3.7 返回链接
 
 文案走 i18n，不再硬编码：
@@ -451,6 +463,8 @@ public/images/projects/memory/
 ### 4.3 Navigation（导航 + 语言切换）
 
 通过 `<Suspense fallback={null}><Navigation /></Suspense>` 懒加载，避免阻塞首屏。右上角固定容器内含 `LanguageToggle`（EN / 中文）与汉堡菜单，语言切换在左、汉堡在右。
+
+**颜色自适应（`useNavTheme`）**：导航与语言切换按钮的文字颜色随当前背景切换。首页各 section 标 `data-nav-theme="dark" | "light"`，组件探测导航固定位置（top≈24px）处覆盖的 section：深色背景用白字、浅色用黑字；内页无标注，统一按 light（白底黑字）处理。
 
 ***
 
@@ -493,7 +507,7 @@ export async function generateMetadata({ params }) {
 1. **建内容目录**：在 `content/projects/` 下新建主题名文件夹（如 `memory`），放入：
    - `introduction.csv`（GBK，表头 `title,time,address,introduction,introduction-en`，第 2 行数据）
    - `details.csv`（GBK，第 1 行 `count,N`，第 2 行表头，第 3 行起数据；含 `level` 列）
-2. **建图片目录**：在 `public/images/projects/` 下新建**同名**主题名文件夹，放入封面图、`view-N.jpg`、`detail-N.jpg`，需要时放 `detail-{n}-{m}.jpg` 附加图（自动扫描）。
+2. **建图片目录并上传 R2**：在本地 `public/images/projects/` 下新建**同名**主题名文件夹（源文件，供 `generate-previews` 用），放入封面图、`view-N.jpg`、`detail-N.jpg`，需要时放 `detail-{n}-{m}.jpg` 附加图（自动扫描）；生成预览后把原图 + `preview/*.webp` 上传到 R2 的 `images/projects/{contentDir}/`（结构与本地同源），跑 `verify-preview-sizes` 写 manifest。
 3. **注册数据**：在 `lib/works-data.ts` 的 `projects` 数组末尾追加一个 IIFE 条目，设置 `contentDir`、`slug`、封面图回退标题、views 数量、`works`：
 
    ```ts
@@ -504,18 +518,18 @@ export async function generateMetadata({ params }) {
      const extraImages = getProjectExtraImages(contentDir);
      const detailImages = Array.from(
        { length: detailsCsv.length },
-       (_, i) => `/images/projects/${contentDir}/detail-${i + 1}.jpg`
+       (_, i) => `${R2}/images/projects/${contentDir}/detail-${i + 1}.jpg`
      );
      return {
        slug: "project-5",
        title: intro.title || "My Theme",
-       coverImage: `/images/projects/${contentDir}/my-theme.jpg`,
+       coverImage: `${R2}/images/projects/${contentDir}/my-theme.jpg`,
        contentDir,
        time: intro.time || undefined,
        address: intro.address || undefined,
        description: intro.zh,
        descriptionEn: intro.en,
-       views: Array.from({ length: 6 }, (_, i) => `/images/projects/${contentDir}/view-${i + 1}.jpg`),
+       views: Array.from({ length: 6 }, (_, i) => `${R2}/images/projects/${contentDir}/view-${i + 1}.jpg`),
        details: detailsCsv.map((d, i) => ({
          image: detailImages[i] ?? "",
          title: d.title, text: d.detail,
@@ -534,7 +548,7 @@ export async function generateMetadata({ params }) {
 ### 6.3 新建 Exhibition 的标准流程
 
 1. 在 `content/exhibitions/` 下新建文件夹（用 slug 名），放入 `introduction.csv`。
-2. 在 `public/images/exhibitions/{slug}/` 放入封面图 `{slug}.jpg`、`view-N.jpg`。
+2. 在本地 `public/images/exhibitions/{slug}/` 放入封面图 `{slug}.jpg`、`view-N.jpg`（源文件），生成预览后把原图 + `preview/*.webp` 上传到 R2 同源路径。
 3. 在 `lib/works-data.ts` 的 `exhibitions` 数组追加 IIFE 条目（结构同 §6.2，但无 `details`），填 `works`。
 4. 触发重编译 + 类型检查。
 
@@ -550,18 +564,64 @@ export async function generateMetadata({ params }) {
 
 | 组件 / 模块 / 页面 | 路径 | 说明 |
 |---|---|---|
-| 项目详情页 | `apps/xie-yike/app/projects/[slug]/page.tsx` | 封面 → 信息 → Views → 简介 → Details → Featured Works |
+| 项目详情页 | `apps/xie-yike/app/projects/[slug]/page.tsx` | 封面 → 信息 → Views → 简介 → Details → Featured Works（当前 hidden）|
 | 展览详情页 | `apps/xie-yike/app/exhibitions/[slug]/page.tsx` | 同上，无 Details 区块 |
 | 根布局（语言 Provider） | `apps/xie-yike/app/layout.tsx` | 包裹 `<LanguageProvider>` |
 | ViewsCarousel | `apps/xie-yike/components/views-carousel.tsx` | 现场图轮播 |
 | ProjectDetails | `apps/xie-yike/components/project-details.tsx` | level 分组 + 附加图片展开 + 双语 |
 | ExhibitionIntro | `apps/xie-yike/app/exhibitions/[slug]/exhibition-intro.tsx` | 简介 + Read More，双语，项目/展览共用 |
 | ScrollRestorer | `apps/xie-yike/app/exhibitions/[slug]/scroll-restorer.tsx` | 滚动位置恢复，两页共用 |
-| Navigation + LanguageToggle | `apps/xie-yike/components/navigation.tsx` | 汉堡菜单 + EN/中文切换 |
+| Navigation + LanguageToggle | `apps/xie-yike/components/navigation.tsx` | 汉堡菜单 + EN/中文切换；`useNavTheme` 颜色随 section 背景自适应 |
 | i18n 上下文 | `apps/xie-yike/lib/i18n.tsx` | `LanguageProvider` / `useLanguage` / `uiTranslations` |
 | `<T>` 可翻译文案 | `apps/xie-yike/components/i18n-text.tsx` | 服务端组件中渲染翻译文案 |
 | ABOUT 简介 | `apps/xie-yike/components/about-introduction.tsx` | 按语言渲染 zh/en 段落 |
 | CSV 读取/解析 | `apps/xie-yike/lib/csv.ts` | GBK 解码 + 引号字段解析 |
 | 内容加载器 | `apps/xie-yike/lib/content-loader.ts` | `getAboutIntro` / `getProjectIntro` / `getExhibitionIntro` / `getProjectDetails` / `getProjectExtraImages` |
-| 数据类型与数据 | `apps/xie-yike/lib/works-data.ts` | `Project` / `Exhibition` / `DetailRow` / `wholeWorks` / 查询函数 |
+| 数据类型与数据 | `apps/xie-yike/lib/works-data.ts` | `Project` / `Exhibition` / `DetailRow` / `Painting` / `wholeWorks` / `paintings` / `paintingsCoverImage` / 查询函数 |
 | 构建配置 | `apps/xie-yike/next.config.mjs` | `outputFileTracingIncludes` 包含 `content/**` |
+| Paintings 列表页 | `apps/xie-yike/app/paintings/page.tsx` | 一件一行，上图下文，纯展示不可点击（见 §八）|
+| NEWS 列表 | `apps/xie-yike/components/news-list.tsx` | 首页 NEWS，读 `content/news/news.csv` |
+| 图片上下文 | `apps/xie-yike/components/detail-image-context.tsx` | `AutoLoadOriginalCtx=true` + `ShowViewOriginalCtx=false`：blur-up，不弹灯箱 |
+| 预览注入 | `apps/xie-yike/components/preview-setup.tsx` | 把本站 `toPreview` 注入共享 `PreviewableImg` |
+| 预览解析 | `apps/xie-yike/lib/preview.ts` | `toPreview`：原图 → 合格预览（查 `preview-manifest.json`）|
+| 预览 manifest | `apps/xie-yike/lib/preview-manifest.json` | `verify-preview-sizes.mjs` 生成的 `{ 原图R2URL: 预览R2URL }` 映射 |
+
+***
+
+## 八、Paintings 列表页（/paintings）
+
+> 非详情页，集中记录于此以便统一维护 xie-yike 页面模式。路由与首页板块见 README「站点二：Xie Yike」。
+
+### 8.1 定位与数据源
+
+- 路由：`/paintings` → `app/paintings/page.tsx`；页面 metadata 标题 `Paintings | Xie Yike`。
+- 数据源：`lib/works-data.ts` 的 `paintings: Painting[]`，**独立于 wholeWorks 资源库**。当前 4 件：`nonamea` / `nonameb` / `nonamec` / `nonamed`（均 2026 年）。
+- 字段：`slug / image / year / materials / dimensions`。**不设标题、无详情页、不可点击**，仅展示图片 + 年份 / 材料 / 尺寸。
+- 新增作品：在 `paintings` 数组追加一条；图片命名 `images/paintings/{slug}.jpg`（R2）+ `preview/{slug}.webp`，跑 `generate-previews` 生成预览 → 上传 R2 → 跑 `verify-preview-sizes` 写 manifest；元数据不翻译，无需改 i18n。
+
+### 8.2 页面结构（一件一行，上图下文，通栏，纯展示）
+
+```
+返回链接 ← ui.backToPaintings（href="/#paintings"）
+H1  section.paintings（TITLE_FONT italic）
+┌──────────────────────────────────────────────┐
+│  作品图（全宽 w-full，bg-gray-100 占位）         │  ← PreviewableImg，loading="lazy"
+│  元数据 figcaption（text-center）：             │
+│    year · materials · dimensions（各占一行）    │
+└──────────────────────────────────────────────┘
+   …… 下一件（space-y-16 md:space-y-24）……
+```
+
+实现要点（`app/paintings/page.tsx`）：
+
+- 整页用一个 `<DetailImageContext>` 包裹作品列表 → `AutoLoadOriginalCtx=true` 触发 blur-up（先 webp 预览，原图加载后 crossfade 替换），`ShowViewOriginalCtx=false` 保证**不显示「查看原图」按钮、不弹灯箱、不可点击**。
+- 作品图 `<PreviewableImg className="w-full h-auto block" loading="lazy" alt="" />`，外层 `<div className="w-full bg-gray-100">`（不限制最大宽度，整行通栏）。
+- `<figure>` 不含 `<Link>`，纯展示；`<figcaption className="mt-4 text-sm text-gray-600 space-y-1 text-center">`，`year / materials / dimensions` 各一行、整体居中。
+- 容器 `max-w-5xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-16 md:py-24`，与首页区块一致。
+
+### 8.3 首页 PAINTINGS 板块封面（`app/page.tsx`）
+
+- 板块 `id="paintings"` + `data-nav-theme="light"`，大标题 `<T k="section.paintings" />`，整张大图是 `<Link href="/paintings">`，点击进入列表页。
+- 封面是**竖图**（`paintingsCoverImage`，3:4），要放进 4:3 横框：内层竖盒 `w-[75%] aspect-[3/4]` 加 `-rotate-90` 横放，再 `scale-[1.18]`（hover `scale-[1.23]`）让画作内容溢出、父容器 `overflow-hidden` 裁掉四边画布白边。
+- 同样走 `<DetailImageContext>` + `<PreviewableImg>` blur-up。
+- 若想反向横放（冷色右、暖色左），把 `-rotate-90` 改为 `rotate-90`。

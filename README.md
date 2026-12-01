@@ -5,7 +5,7 @@
 | 站点 | 包名 | 说明 |
 |---|---|---|
 | **Deng Manyuan（邓蔓媛）** | `@personal-sites/deng-manyuan` | 按分类 × 年份组织的作品画廊，6 种主页布局模板 + 10 种附页模板，图片走 Cloudflare R2 CDN |
-| **Xie Yike（谢一可）** | `@personal-sites/xie-yike` | 单页滚动首页（HOME / ABOUT / EXHIBITIONS / PROJECTS / OTHER WORKS / NEWS）+ 项目/展览/作品详情页，图片存本地 `public/images/`，文本由 `content/` 下的 CSV 统一管理，支持 **EN / 中文** 切换 |
+| **Xie Yike（谢一可）** | `@personal-sites/xie-yike` | 单页滚动首页（HOME / ABOUT / EXHIBITIONS / PROJECTS / PAINTINGS / NEWS）+ 项目/展览/作品详情页 + Paintings 列表页，图片走 Cloudflare R2 CDN，文本由 `content/` 下的 CSV 统一管理，支持 **EN / 中文** 切换 |
 | **Shared** | `@personal-sites/shared` | 跨站点复用组件：`work-detail`、`previewable-image`、`justified-gallery`、`category-gallery`、类型与工具函数 |
 
 ---
@@ -33,7 +33,7 @@
 | 视图层 | React | 18.3.1 |
 | 类型 | TypeScript | 严格模式，每轮修改通过 `npx tsc --noEmit` 0 输出验证 |
 | 样式 | Tailwind CSS | 3.4.13 |
-| 图片存储 | Cloudflare R2 CDN + 本地 | deng-manyuan 走 R2；xie-yike 存本地 `public/images/` |
+| 图片存储 | Cloudflare R2 CDN + 本地回退 | 两站线上均走 R2（xie-yike 前缀 `pub-191526e4...`，deng-manyuan 前缀 `pub-01524503...`）；xie-yike 本地 `public/images/` 保留为源文件 / `generate-previews` 输入 |
 | 内容源 | CSV（GBK 编码） | xie-yike 的所有项目/展览/简介文字均来自 `content/` 下的 CSV，编辑后 rebuild 即生效 |
 | 包管理 | npm workspaces | `apps/*` + `packages/*` |
 
@@ -61,29 +61,36 @@
 │   └── xie-yike/                     # 站点二：谢一可
 │       ├── app/
 │       │   ├── layout.tsx            # 包裹 <LanguageProvider>
-│       │   ├── page.tsx              # 首页（6 section 单页滚动）
+│       │   ├── page.tsx              # 首页（7 section 单页滚动，含 PAINTINGS；OTHER WORKS 暂隐藏）
 │       │   ├── exhibitions/[slug]/   # 展览详情页（含 ExhibitionIntro / ScrollRestorer）
 │       │   ├── projects/[slug]/      # 项目详情页
 │       │   ├── whole-works/[slug]/   # 作品详情页（galleryView）
-│       │   └── other-works/[slug]/   # 其他作品详情页
+│       │   ├── paintings/page.tsx    # Paintings 列表页（一件一行，上图下文，纯展示）
+│       │   └── other-works/[slug]/   # 其他作品详情页（首页入口暂隐藏）
 │       ├── components/
-│       │   ├── navigation.tsx        # 汉堡菜单 + LanguageToggle（EN / 中文）
+│       │   ├── navigation.tsx        # 汉堡菜单 + LanguageToggle（颜色随 section 背景自适应）
 │       │   ├── i18n-text.tsx         # <T k="..." /> 服务端可翻译文案
 │       │   ├── about-introduction.tsx# ABOUT 简介（按当前语言渲染 zh/en 段落）
 │       │   ├── views-carousel.tsx    # 现场图轮播
-│       │   └── project-details.tsx   # 图文详情（level 分组 + 附加图片展开）
+│       │   ├── project-details.tsx   # 图文详情（level 分组 + 附加图片展开）
+│       │   ├── news-list.tsx         # 首页 NEWS 动态列表（读 content/news/news.csv）
+│       │   ├── detail-image-context.tsx # PreviewableImg 原图加载 + 灯箱上下文
+│       │   └── preview-setup.tsx     # 把本站 toPreview 注入共享组件
 │       ├── lib/
 │       │   ├── i18n.tsx              # LanguageContext / Provider / useLanguage / uiTranslations
 │       │   ├── csv.ts                # GBK CSV 读取与解析
-│       │   ├── content-loader.ts     # 从 content/ 加载简介/详情/附加图片
-│       │   └── works-data.ts         # WholeWorks 资源库 + projects + exhibitions
+│       │   ├── content-loader.ts     # 从 content/ 加载简介/详情/附加图片/NEWS
+│       │   ├── preview.ts            # toPreview：原图 → 合格 webp 预览映射
+│       │   ├── preview-manifest.json # { 原图R2URL: 预览R2URL }（verify-preview-sizes 生成）
+│       │   └── works-data.ts         # WholeWorks 资源库 + projects + exhibitions + paintings
 │       ├── content/                  # ⭐ 文本唯一来源（CSV，GBK）
 │       │   ├── about/introduction.csv
+│       │   ├── news/news.csv         # 首页 NEWS 动态列表
 │       │   ├── projects/{contentDir}/introduction.csv + details.csv
 │       │   └── exhibitions/{contentDir}/introduction.csv
 │       ├── scripts/generate-previews.mjs  # WebP 预览图生成
 │       ├── next.config.mjs           # outputFileTracingIncludes 包含 content/**
-│       └── public/images/            # 本地图片（whole-works / projects / exhibitions）
+│       └── public/images/            # 本地源文件 / generate-previews 输入（线上展示走 R2）
 │
 ├── packages/
 │   └── shared/                       # @personal-sites/shared
@@ -153,7 +160,7 @@ workCategories: WorkCategory[]
 
 ## 站点二：Xie Yike
 
-艺术家谢一可个人网站，首页采用单页滚动 + 汉堡导航 + scroll snap，作品通过 **WholeWorks 集中资源库** 统一管理；所有项目/展览/简介文字由 `content/` 下的 CSV 驱动，界面支持 **英文（默认）/ 中文** 切换。
+艺术家谢一可个人网站，首页采用单页滚动 + 汉堡导航 + scroll snap，项目/展览作品通过 **WholeWorks 集中资源库** 统一管理，**Paintings 绘画系列独立维护**；所有项目/展览/简介/NEWS 文字由 `content/` 下的 CSV 驱动，界面支持 **英文（默认）/ 中文** 切换。
 
 ### 数据架构：WholeWorks 资源库 + CSV 内容源
 
@@ -177,7 +184,12 @@ exhibitions: Exhibition[]   ← 通过 works: string[] 引用 wholeWorks 的 slu
   ├── description / descriptionEn / fullDescription? / fullDescriptionEn?
   └── works: string[]
 
-otherWorks: OtherWorkRef[]  ← 通过 workId 引用 wholeWorks
+otherWorks: OtherWorkRef[]  ← 通过 workId 引用 wholeWorks（首页入口与导航项暂隐藏，代码保留）
+
+paintings: Painting[]       ← 绘画系列（独立于 wholeWorks），/paintings 列表页数据源
+  └── slug / image / year / materials / dimensions（不设标题、无详情页，仅展示年份/材料/尺寸）
+
+paintingsCoverImage         ← 首页 PAINTINGS 板块封面图（R2，竖图旋转横放展示）
 ```
 
 > 项目/展览的**标题、时间、地点、介绍、详情**全部从 CSV 读取（仅作品标题与首页艺术家名仍在 `works-data.ts` 中维护）。编辑 CSV 后 rebuild 即生效，无需改代码。
@@ -201,6 +213,7 @@ otherWorks: OtherWorkRef[]  ← 通过 workId 引用 wholeWorks
 ```
 content/
 ├── about/introduction.csv                 # 首页 ABOUT 简介（zh / en 段落）
+├── news/news.csv                          # 首页 NEWS 列表（index, news, news-en, link）
 ├── projects/{contentDir}/
 │   ├── introduction.csv                   # title,time,address,introduction,introduction-en
 │   └── details.csv                        # index,title,title-en,detail,detail-en,level
@@ -222,11 +235,12 @@ CSV 格式与 `details.csv` 的 level / 附加图片联动详见 [DETAIL_PAGE_TE
 
 | 路由 | 页面 |
 |---|---|
-| `/` | 首页（HOME / ABOUT / EXHIBITIONS / PROJECTS / OTHER WORKS / NEWS）|
+| `/` | 首页（HOME / ABOUT / EXHIBITIONS / PROJECTS / PAINTINGS / NEWS，单页滚动）|
+| `/paintings` | Paintings 列表页（一件一行，上图下文，纯展示不可点击）|
 | `/projects/[slug]` | 项目详情页 |
 | `/exhibitions/[slug]` | 展览详情页 |
 | `/whole-works/[slug]` | 作品详情页（galleryView，支持 `?from=project:slug` / `?from=exhibition:slug` 上下文）|
-| `/other-works/[slug]` | 其他作品详情页 |
+| `/other-works/[slug]` | 其他作品详情页（首页入口暂隐藏，路由仍可访问）|
 
 ### 首页布局约定
 
@@ -235,27 +249,31 @@ CSV 格式与 `details.csv` 的 level / 附加图片联动详见 [DETAIL_PAGE_TE
 **区块顺序（每个 `snap-start`）**：
 
 ```
-1. HOME          ← 全屏背景图 + 黑色蒙版 + 白色文字（艺术家名 / 身份 / 简介）
-2. ABOUT         ← 居中艺术家照片 + 左对齐简介（文字来自 CSV，按语言切换；无 ABOUT 标题）
+1. HOME          ← 纯黑底（bg-black）+ 居中白色文字：艺术家名（大写大字）/ 身份
+2. ABOUT         ← 居中艺术家照片 + 左对齐简介（文字来自 CSV，按语言切换；无 ABOUT 标题），底部邮箱链接
 2.5 BRIDGE       ← 半屏（50vh）过渡图，全宽，宽度中间 80% 裁剪
 3. EXHIBITIONS   ← 每个展览独占一页（大图居中 + 元数据），标题仅在第一页显示
 4. PROJECTS      ← 每个项目独占一页（大图居中 + 标题），标题仅在第一页显示
-5. OTHER WORKS   ← JustifiedGallery 作品墙
-6. NEWS          ← Coming soon（占位）
+5. PAINTINGS     ← 板块标题 + 封面图（竖图 rotate-90 横放 + scale 裁白边），点击进入 /paintings
+6. OTHER WORKS   ← 暂隐藏（代码保留，恢复时把 page.tsx 中的 `false` 改 `true` 并取消导航注释）
+7. NEWS          ← NewsList 动态列表，读 content/news/news.csv
 ```
 
 **各区块细节**：
 
 | 区块 | 关键样式 |
 |---|---|
-| **HOME** | 背景图 `background-1.jpg`，宽度取中间 80%（容器 125% 左移 12.5%），高度取中间 60%（容器 166.67% 上移 33.33%）；叠加 `bg-black/40`；文字全白（`text-white` / `text-white/70` / `text-white/90`） |
-| **ABOUT** | 无标题；照片 `yike_xie.jpg` 居中（`max-w-md`）；简介文字 `max-w-4xl mx-auto`，左对齐，段落来自 `content/about/introduction.csv`，随语言切换 |
+| **HOME** | 纯黑底 `bg-black`，无背景图；艺术家名 `ui.artistName`（`text-5xl…9xl font-light uppercase text-white`）居中，下方身份 `ui.artistRole`；整页 `data-nav-theme="dark"` |
+| **ABOUT** | 无标题；照片 `yike_xie.jpg` 居中（`max-w-md`，走 `toPreview`）；简介文字 `max-w-4xl mx-auto` 左对齐，段落来自 `content/about/introduction.csv`，随语言切换；简介下方 `border-t` 分隔 + 邮箱链接 `xieyike9@gmail.com` |
 | **BRIDGE** | `h-[50vh]`；图片 `bridge-to-exhibition.jpg` 全宽，宽度中间 80% 裁剪；无文字 |
-| **EXHIBITIONS / PROJECTS** | 每个条目 `snap-start min-h-screen` 独立一页；封面图 `max-w-4xl` 4:3 居中；下方居中显示标题/元数据；区块大标题仅在 `index === 0` 时显示 |
+| **EXHIBITIONS / PROJECTS** | 每个条目 `snap-start min-h-screen` 独立一页；封面图 `max-w-4xl` 4:3 居中（`toPreview` 取 webp 预览）；下方居中显示标题/元数据；区块大标题仅在 `index === 0` 时显示 |
+| **PAINTINGS** | 板块大标题 `section.paintings`；封面 `paintingsCoverImage` 放在 4:3 横框内，内层竖盒 `w-[75%] aspect-[3/4] -rotate-90 scale-[1.18]`（hover `scale-[1.23]`）让竖图横放并裁掉画布白边；`PreviewableImg` + `DetailImageContext` blur-up；点击跳转 `/paintings` |
+| **NEWS** | `<NewsList items={news} />`，`news` 来自 `getNews()`（读 `content/news/news.csv`，列 `index, news, news-en, link`）；不再是占位 |
 
 **通用约定**：
 - 内容容器统一 `max-w-5xl mx-auto`，内边距 `px-6 sm:px-8 md:px-16 lg:px-24`
 - 封面图容器需加 `relative`，避免 `Image fill` 溢出
+- 每个 section 标 `data-nav-theme="dark" | "light"`：`useNavTheme`（`components/navigation.tsx`）探测导航固定位置（top≈24px）处覆盖的 section，深色背景用白字、浅色用黑字；内页无标注统一 light
 - 图片裁剪技巧：需取图片中间 N% 时，容器设为 `100/N * 100%` 宽度/高度，`left/top` 偏移 `-(100/N * 100 - 100) / 2`%，父级 `overflow-hidden`
 
 ### 详情页结构
@@ -263,24 +281,24 @@ CSV 格式与 `details.csv` 的 level / 附加图片联动详见 [DETAIL_PAGE_TE
 项目详情页与展览详情页共享统一骨架，差异仅在 Details 区块：
 
 ```
-封面图（全宽）→ 基础信息（标题 + time · address）→ ViewsCarousel → ExhibitionIntro
-→ [ProjectDetails]（仅项目页：level 分组 + 附加图片展开）→ Featured Works（2 列）→ 返回链接
+封面图（全宽，PreviewableImg）→ 基础信息（标题 + time · address）→ ViewsCarousel → ExhibitionIntro
+→ [ProjectDetails]（仅项目页：level 分组 + 附加图片展开）→ Featured Works（2 列，项目页当前 `hidden`，代码保留）→ 返回链接
 ```
 
 详见 [DETAIL_PAGE_TEMPLATES.md](./DETAIL_PAGE_TEMPLATES.md)。
 
 ### 图片资源
 
-**存本地** `apps/xie-yike/public/images/`：
+**线上走 Cloudflare R2**（前缀 `https://pub-191526e40b2f4ebe994bafe555eeeeb7.r2.dev`），本地 `apps/xie-yike/public/images/` 保留为源文件与 `generate-previews` 输入：
 
-| 用途 | 路径 | 说明 |
+| 用途 | R2 路径 | 说明 |
 |---|---|---|
-| 首页背景图 | `backgrounds/background-1.jpg` | HOME 区块全屏背景 |
-| 过渡图 | `bridges/bridge-to-exhibition.jpg` | ABOUT → EXHIBITIONS 之间的 bridge |
-| 艺术家照片 | `introduction/yike_xie.jpg` | ABOUT 区块 |
-| 作品图 | `whole-works/{slug}/main.jpg` + `preview/*.webp` | WholeWorks 资源库 |
-| 项目图 | `projects/{contentDir}/...` | **文件夹用主题名**（如 `memory`），非 slug |
-| 展览图 | `exhibitions/{slug}/...` | 文件夹用 slug |
+| 过渡图 | `images/bridges/bridge-to-exhibition.jpg` | ABOUT → EXHIBITIONS 之间的 bridge |
+| 艺术家照片 | `images/introduction/yike_xie.jpg` | ABOUT 区块 |
+| 作品图 | `images/whole-works/{slug}/main.jpg` + `preview/*.webp` | WholeWorks 资源库 |
+| 项目图 | `images/projects/{contentDir}/...` | **文件夹用主题名**（如 `memory`），非 slug |
+| 展览图 | `images/exhibitions/{slug}/...` | 文件夹用 slug |
+| 绘画 | `images/paintings/{slug}.jpg` + `preview/*.webp`，封面 `images/paintings/paintings.jpg` | Paintings 板块 / 列表页（独立于 wholeWorks）|
 
 项目图片文件夹内通常包含：
 
@@ -446,9 +464,10 @@ Get-ChildItem "apps" -Recurse -Filter *.csv -File | ForEach-Object {
 
 也可追加扫描可疑模式：`吗？`、`吧？`、`需要.*吗`、`是否`、`要不要`。命中后**人工判断**是否为正文正常用词（例如 memory 文案里的「需要观众走近」是正常内容，不是擅自添加）。
 
-### 预览图生成 + 无图行渲染
+### 预览图生成 + blur-up + 无图行渲染
 
 - **生成 WebP 预览**：`cd apps/xie-yike ; node scripts/generate-previews.mjs`。脚本增量生成（preview 更新时间 ≥ 原图则跳过），并会自动重生成「未缩放」的旧预览（长边 > 1600px 但实际未缩放的，会被覆盖重生成）。
+- **预览 manifest + blur-up**：生成预览后跑 `node scripts/verify-preview-sizes.mjs`，HEAD 探测 R2 上每张预览是否真实存在且比原图小，把合格映射写入 `lib/preview-manifest.json`（`{ 原图R2URL: 预览R2URL }`）。`toPreview(url)`（`lib/preview.ts`）查 manifest 返回预览，查不到则返回原图本身（绝不返回假预览）。客户端 `PreviewableImg`（共享包）经 `components/preview-setup.tsx` 注入同一 `toPreview`：先渲染 webp 预览，加载完成后 crossfade 替换原图（blur-up）；非可见场景只显预览、不自动下载原图。
 - **详情行无图（左文右空）**：在 `works-data.ts` 的 `details` map 中把某行 `image` 设为 `""`，`renderRow`（`components/project-details.tsx`）就不会渲染该图片列，文字保留在原位。例如 memory 项目的「总结」行：
   ```ts
   image: d.title === "总结" ? "" : (detailImages[i] ?? ""),
@@ -480,3 +499,15 @@ Get-ChildItem "apps" -Recurse -Filter *.csv -File | ForEach-Object {
   - `the-landscape-of-chaos`：5 张 views + 15 件作品
 - Other Works：6 件（引用 wholeWorks）
 - 详情页：Featured Works 改为 2 列网格；ProjectDetails 支持 level 分组 + 附加图片「了解更多」展开
+
+### Xie Yike（2026-12-02）
+
+- **新增 Paintings 板块**：首页 PROJECTS 后插入 PAINTINGS section（封面竖图 `-rotate-90` 横放 + `scale-[1.18]` 裁画布白边，点击进 `/paintings`）；新建 `/paintings` 列表页（`app/paintings/page.tsx`），一件一行、上图下文通栏、纯展示不可点击、元数据文字居中。4 件作品数据在 `lib/works-data.ts` 的 `paintings` 数组（nonamea/b/c/d，2026 年），独立于 wholeWorks 资源库；图片走 `PreviewableImg` + `DetailImageContext` blur-up。
+- **图片全面走 R2**：xie-yike 所有图片（含预览 webp）迁移到 Cloudflare R2（前缀 `pub-191526e4...`），`toPreview` + `lib/preview-manifest.json`（`verify-preview-sizes.mjs` 生成）实现 blur-up；本地 `public/images/` 仅作源文件。
+- **导航颜色自适应**：`useNavTheme`（`components/navigation.tsx`）根据各 section 的 `data-nav-theme`（dark / light）切换导航与语言切换按钮文字颜色，内页统一 light。
+- **NEWS 接入**：首页 NEWS 由占位改为 `NewsList` 动态列表，读 `content/news/news.csv`（列 `index, news, news-en, link`）。
+- **OTHER WORKS 隐藏**：首页 OTHER WORKS section 与导航项暂隐藏（`{false && ...}` + 注释），代码保留，恢复时改回即可。
+- **项目详情页 Featured Works 隐藏**：`<section hidden>`，代码保留。
+- **首页 HOME 改版**：由背景图 + 蒙版改为纯黑底居中白字（艺术家名大写大字 + 身份）。
+- **ABOUT 加邮箱链接**：简介下方 `border-t` 分隔 + `xieyike9@gmail.com`。
+- **四个项目 views 数量调整**（与 R2 实际文件对齐）：memory 12→6、through-our-own-filters 6→5、behind-the-display 9→6、drawn-into-the-depths 6→4。
