@@ -23,6 +23,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "50.8 × 40.64 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -34,6 +35,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "30.3 × 61 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -45,6 +47,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "91.4 × 121.9 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -56,6 +59,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "91.4 × 121.9 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -67,6 +71,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "91.4 × 121.9 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -78,6 +83,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "76.2 × 101.6 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -89,6 +95,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "30.3 × 61 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -100,6 +107,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "25.3 × 20 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -111,6 +119,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "34.9 × 27.8 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -122,6 +131,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "50.8 × 40.64 cm",
     materials: "油画",
+    materialsEn: "Oil",
     description: "",
   },
   {
@@ -133,6 +143,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "20.3 × 20.3 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -144,6 +155,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "50.8 × 40.64 cm",
     materials: "油画颜料",
+    materialsEn: "Oil",
     description: "",
   },
   {
@@ -155,6 +167,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "50.8 × 40.64 cm",
     materials: "油画颜料",
+    materialsEn: "Oil",
     description: "",
   },
   {
@@ -166,6 +179,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "30 × 39.5 cm",
     materials: "油画棒 丙烯颜料",
+    materialsEn: "Oil pastel, acrylic",
     description: "",
   },
   {
@@ -177,6 +191,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "25.3 × 20 cm",
     materials: "油画颜料",
+    materialsEn: "Oil",
     description: "",
   },
   {
@@ -188,6 +203,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "25.1 × 25.1 cm",
     materials: "油画颜料",
+    materialsEn: "Oil",
     description: "",
   },
   {
@@ -199,6 +215,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "70 × 50 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -210,6 +227,7 @@ export const wholeWorks: Work[] = [
     year: "2026",
     dimensions: "150 × 120 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -242,6 +260,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "40 × 50 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -253,6 +272,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "40 × 50 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -264,6 +284,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "40 × 50 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -275,6 +296,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "40 × 50 cm",
     materials: "布面喷漆 丙烯颜料",
+    materialsEn: "Spray paint and acrylic on canvas",
     description: "",
   },
   {
@@ -286,6 +308,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "40 × 50 cm",
     materials: "布面喷漆 丙烯颜料",
+    materialsEn: "Spray paint and acrylic on canvas",
     description: "",
   },
   {
@@ -297,6 +320,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "40 × 50 cm",
     materials: "布面喷漆 丙烯颜料",
+    materialsEn: "Spray paint and acrylic on canvas",
     description: "",
   },
   {
@@ -308,6 +332,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "40 × 50 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -319,6 +344,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "50 × 60 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -330,6 +356,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "30 × 40 cm",
     materials: "布面喷漆 丙烯颜料 水彩",
+    materialsEn: "Spray paint, acrylic and watercolor on canvas",
     description: "",
   },
   {
@@ -341,6 +368,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "50 × 60 cm",
     materials: "布面喷漆 丙烯颜料",
+    materialsEn: "Spray paint and acrylic on canvas",
     description: "",
   },
   {
@@ -352,6 +380,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "45 × 60 cm",
     materials: "丙烯颜料 油画棒 布面喷漆",
+    materialsEn: "Acrylic, oil pastel and spray paint on canvas",
     description: "",
   },
   {
@@ -363,6 +392,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "28 × 35 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -374,6 +404,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "28 × 35 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -385,6 +416,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "60 × 90 cm",
     materials: "丙烯颜料",
+    materialsEn: "Acrylic",
     description: "",
   },
   {
@@ -396,6 +428,7 @@ export const wholeWorks: Work[] = [
     year: "2025",
     dimensions: "60 × 90 cm",
     materials: "布面喷漆 丙烯颜料",
+    materialsEn: "Spray paint and acrylic on canvas",
     description: "",
   },
 ];

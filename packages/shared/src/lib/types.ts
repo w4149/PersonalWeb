@@ -80,6 +80,8 @@ export type Work = {
   coverAspectRatio?: number;
   description?: string;
   materials?: string;
+  /** 材质的英文表述；英文语言模式下优先显示，缺失时回退 materials */
+  materialsEn?: string;
   /** 作品创作年份，如 "2025" */
   year?: string;
   /** 作品尺寸，如 "60×80 cm" */

@@ -25,6 +25,8 @@ type Props = {
   index: number;
   gap?: number;
   year?: number;
+  /** 当前语言；由应用层客户端桥接组件传入（共享包不直接依赖应用 i18n） */
+  lang?: "en" | "zh";
 };
 
 // 单张图片的"安全渲染"包装：内部 img 出错时自动按阶段切换源，不会让浏览器默认裂图破坏视觉。
@@ -2282,8 +2284,12 @@ function renderSubPages(subPages?: SubPage[]) {
   );
 }
 
-export function WorkDetail({ work, index, gap = GAP, year }: Props) {
+export function WorkDetail({ work, index, gap = GAP, year, lang }: Props) {
   const displayTitle = work.displayTitle || work.title;
+  // 英文模式优先显示 materialsEn，缺失则回退原文；标题等其他字段保持不变
+  if (lang === "en" && work.materialsEn) {
+    work = { ...work, materials: work.materialsEn };
+  }
   const numStr = "";
   const isCenter = work.layout === "center";
   const isWide = work.layout === "wide";

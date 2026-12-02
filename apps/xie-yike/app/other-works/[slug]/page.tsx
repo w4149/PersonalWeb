@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Navigation } from "@/components/navigation";
-import { WorkDetail } from "@personal-sites/shared";
+import { WorkDetailWithLang } from "@/components/work-detail-with-lang";
 import { otherWorks, getOtherWork } from "@/lib/works-data";
 
 export function generateStaticParams() {
@@ -49,7 +49,7 @@ export default async function OtherWorkDetailPage({
       </Suspense>
 
       <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-16 lg:px-24 py-16 md:py-24">
-        <WorkDetail work={work} index={currentIndex} />
+        <WorkDetailWithLang work={work} index={currentIndex} />
 
         <div className="mt-16 flex flex-col sm:flex-row items-start sm:items-center justify-between text-[12px] border-t border-gray-200 pt-8 gap-6">
           <div className="flex flex-wrap gap-4">
