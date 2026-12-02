@@ -22,8 +22,8 @@ export const wholeWorks: Work[] = [
     layout: "galleryView",
     year: "2026",
     dimensions: "50.8 × 40.64 cm",
-    materials: "丙烯颜料",
-    materialsEn: "Acrylic on canvas",
+    materials: "油画颜料",
+    materialsEn: "Oil on canvas",
     description: "",
   },
   {
@@ -34,8 +34,8 @@ export const wholeWorks: Work[] = [
     layout: "galleryView",
     year: "2026",
     dimensions: "30.3 × 61 cm",
-    materials: "丙烯颜料",
-    materialsEn: "Acrylic on canvas",
+    materials: "油画颜料",
+    materialsEn: "Oil on canvas",
     description: "",
   },
   {
