@@ -100,7 +100,10 @@ export default async function ProjectDetailPage({
         <hr className="border-gray-200 my-12" />
 
         {/* Details 图文详情 */}
-        <ProjectDetails details={project.details} />
+        <ProjectDetails
+          details={project.details}
+          defaultExpanded={project.slug === "project-1"}
+        />
 
         {/* 分割线 */}
         <hr className="border-gray-200 my-12" />

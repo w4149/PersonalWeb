@@ -43,10 +43,26 @@ function buildGroups(details: DetailRow[]): DetailGroup[] {
   return groups;
 }
 
-export function ProjectDetails({ details }: { details: DetailRow[] }) {
+export function ProjectDetails({
+  details,
+  defaultExpanded = false,
+}: {
+  details: DetailRow[];
+  defaultExpanded?: boolean;
+}) {
   const { lang, t } = useLanguage();
-  // 以 header 的 originalIndex 为 key 记录展开状态
-  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  const groups = buildGroups(details ?? []);
+  // 以 header 的 originalIndex 为 key 记录展开状态；defaultExpanded 时初始全部展开
+  const [expanded, setExpanded] = useState<Record<number, boolean>>(() => {
+    if (!defaultExpanded) return {};
+    const init: Record<number, boolean> = {};
+    groups.forEach((g) => {
+      if (g.children.length > 0 || (g.header.extraImages?.length ?? 0) > 0) {
+        init[g.header.originalIndex] = true;
+      }
+    });
+    return init;
+  });
 
   if (!details || details.length === 0) {
     return (
@@ -57,8 +73,6 @@ export function ProjectDetails({ details }: { details: DetailRow[] }) {
       </section>
     );
   }
-
-  const groups = buildGroups(details);
 
   const toggle = (idx: number) =>
     setExpanded((prev) => ({ ...prev, [idx]: !prev[idx] }));
