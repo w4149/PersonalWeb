@@ -789,7 +789,7 @@ export const paintings: Painting[] = [
     image: `${R2}/images/paintings/nonamed-2026.jpg`,
     year: "2026",
     materials: "Oil on canvas",
-    dimensions: "10in x 30in",
+    dimensions: "24in x 48in",
   },
 ];
 
